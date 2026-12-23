@@ -1,0 +1,5 @@
+body { background: #7cbf63; }
+.scene { background: #7cbf63; }
+.timebar { position: absolute; left: 50%; top: 6px; width: min(420px, 60%); margin: 0; transform: translateX(-50%); }
+canvas { cursor: grab; }
+canvas.is-leading { cursor: none; }

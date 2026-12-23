@@ -18,85 +18,40 @@ const CROWD_PATIENCE = 1.7;               // mnożnik cierpliwości, bo czekają
 // Miejsca dodatków na naleśniku, w % talerza
 const TOPPING_SPOTS = [[50, 32], [35, 58], [65, 58], [32, 38], [68, 38], [50, 72]];
 
+const { pic: makePic, tone, react, setBar, makeBar, random, shuffled } = GameKit;
 const $ = (id) => document.getElementById(id);
-const guestsEl = $("guests");
-const plateEl = $("plate"), panEl = $("pan"), shelfEl = $("shelf"), overlayEl = $("overlay");
-const cookBar = $("cookBar"), mainBtn = $("mainBtn"), secondBtn = $("secondBtn");
-
-// ===== Zapis =====
-// Ustawienia i licznik trzymamy też w pamięci, żeby gra działała bez localStorage.
-const saved = GameProgress.load().games.pancakes;
-const settings = {
-  level: [1, 2, 3].includes(saved.level) ? saved.level : 1,
-  timer: saved.timer === true,
-  burn: saved.burn === true,
-  crowd: saved.crowd === true
+const guestsEl = $("guests"), plateEl = $("plate"), panEl = $("pan"), shelfEl = $("shelf"), cookBar = $("cookBar");
+const sounds = {
+  ...GameKit.sounds,
+  smoke: () => { tone(300, 0, 0.12, "square", 0.04); tone(300, 0.2, 0.12, "square", 0.04); }
 };
-let servedTotal = saved.best || 0;
-
-function saveProgress() {
-  const progress = GameProgress.load();
-  servedTotal = Math.max(servedTotal, progress.games.pancakes.best || 0);
-  progress.games.pancakes = { ...progress.games.pancakes, ...settings, best: servedTotal };
-  try { GameProgress.save(progress); } catch { /* bez zapisu gra działa dalej */ }
-}
-
-// ===== Obrazki =====
-function makePic(item, className) {
-  const img = document.createElement("img");
-  img.className = "pic" + (className ? " " + className : "");
-  img.alt = "";
-  img.draggable = false;
-  img.onerror = () => {                   // brak pliku: pokaż emoji
-    img.onerror = null;
-    img.src = "data:image/svg+xml," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="54" font-size="76" text-anchor="middle" dominant-baseline="middle">${item.emoji}</text></svg>`);
-  };
-  img.src = item.file;
-  return img;
-}
 // Wczytaj wszystko z góry, żeby nic nie mrugało w trakcie gry
 const preloaded = [...CUSTOMERS, ...TOPPINGS, ...Object.values(KITCHEN)].map((item) => makePic(item));
 
-// ===== Dźwięk =====
-let audio = null, soundOn = true;
-function tone(freq, start, dur, type = "sine", volume = 0.08) {
-  if (!soundOn) return;
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === "suspended") audio.resume();
-    const t = audio.currentTime + start, osc = audio.createOscillator(), gain = audio.createGain();
-    osc.type = type; osc.frequency.value = freq;
-    gain.gain.setValueAtTime(volume, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(t); osc.stop(t + dur);
-  } catch { /* gra bez dźwięku */ }
-}
-const sounds = {
-  pick: () => tone(520, 0, 0.08),
-  drop: () => { tone(420, 0, 0.09); tone(640, 0.06, 0.12); },
-  no: () => tone(190, 0, 0.18, "triangle", 0.12),
-  ready: () => { tone(880, 0, 0.15); tone(1175, 0.12, 0.25); },
-  smoke: () => { tone(300, 0, 0.12, "square", 0.04); tone(300, 0.2, 0.12, "square", 0.04); },
-  happy: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.1, 0.22)),
-  bye: () => { tone(440, 0, 0.2); tone(349, 0.18, 0.3); }
-};
+const kit = GameKit.create({
+  id: "pancakes",
+  title: "Naleśnikarnia",
+  intro: "Przeciągaj myszą i zrób naleśnik z obrazka.",
+  levels: ["Jeden dodatek", "Kilka dodatków", "Liczymy"],
+  options: [
+    { key: "crowd", label: "Kilku klientów naraz" },
+    { key: "timer", label: "Klienci się spieszą" },
+    { key: "burn", label: "Naleśnik może się przypalić" }
+  ],
+  roundSize: CUSTOMERS_PER_ROUND,
+  onStart: () => startRound(),
+  onTick: (dt) => update(dt),
+  onPause: () => cancelInput()
+});
+const { settings, say } = kit;
 
 // ===== Stan gry =====
-let running = false, paused = false;      // running: trwa runda
 let arrived = 0, results = [];            // ilu przyszło; kto dostał naleśnik (true) lub wyszedł (false)
 let seats = [];                           // miejsca dla klientów, patrz makeSeat()
 let plate = { cake: false, toppings: [] };
 let pan = { state: null, time: 0 };       // null | raw | golden | burnt
 let idle = 0, smoked = false;
 
-function random(n) { return Math.floor(Math.random() * n); }
-function shuffled(list) {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) { const j = random(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
 function makeOrder(level) {
   const mix = shuffled(TOPPINGS);
   if (level === 1) return [{ item: mix[0], count: 1 }];
@@ -115,22 +70,6 @@ const fits = (order, toppings = plate.toppings) => toppings.every((t) => {
 const isReady = (order) => plate.cake && fits(order) && missing(order).length === 0;
 
 // ===== Rysowanie =====
-function react(el, name) {                // jednorazowa animacja
-  el.classList.remove("is-no", "is-yes");
-  void el.offsetWidth;
-  el.classList.add(name);
-  setTimeout(() => el.classList.remove(name), 550);
-}
-function say(text) { $("live").textContent = text; }
-
-function drawStars() {
-  $("stars").replaceChildren(...Array.from({ length: CUSTOMERS_PER_ROUND }, (_, i) => {
-    const s = document.createElement("span");
-    s.textContent = "★";
-    s.className = results[i] ? "is-served" : i === results.length && running ? "is-now" : "";
-    return s;
-  }));
-}
 function makeNeed(item, done, count) {
   const el = document.createElement("span");
   el.className = "need" + (settings.level === 3 ? " need--row" : "") + (done ? " is-done" : "");
@@ -177,11 +116,6 @@ function drawPan() {
   if (pan.state) parts.push(wrap(panItem(), "pan__cake"));
   panEl.replaceChildren(...parts);
 }
-function setBar(bar, part, warn) {
-  bar.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, part))})`;
-  bar.classList.toggle("is-warn", warn);
-}
-
 // ===== Półka =====
 function makeShelfItem(item, kind) {
   const el = document.createElement("button");
@@ -206,10 +140,7 @@ function makeSeat() {
   customerEl.className = "slot customer";
   const pic = document.createElement("span");
   pic.className = "customer__pic";
-  const bar = document.createElement("span");
-  bar.className = "bar";
-  bar.append(document.createElement("span"));
-  bar.firstElementChild.className = "bar__fill";
+  const bar = makeBar();
   bar.hidden = !settings.timer;
   customerEl.append(pic, bar);
   const bubble = document.createElement("div");
@@ -331,7 +262,7 @@ function makeGhost(source) {
 function moveGhost(x, y) { drag.ghost.style.transform = `translate(${x}px, ${y}px)`; }
 
 document.addEventListener("pointerdown", (e) => {
-  if (!running || paused || drag || !e.isPrimary || e.button !== 0) return;
+  if (!kit.running || kit.paused || drag || !e.isPrimary || e.button !== 0) return;
   const el = slotAt(e.target);
   if (!el) { clearSelection(); return; }
   wake();
@@ -397,7 +328,7 @@ document.addEventListener("pointercancel", (e) => {
 
 // Klawiatura: Tab i Enter lub spacja (kliknięcie bez myszy ma detail === 0)
 document.addEventListener("click", (e) => {
-  if (e.detail !== 0 || !running || paused) return;
+  if (e.detail !== 0 || !kit.running || kit.paused) return;
   const el = slotAt(e.target);
   if (!el) return;
   wake();
@@ -431,13 +362,10 @@ function showHint(el) {
 // ===== Przebieg rundy =====
 function startRound() {
   cancelInput();
-  running = true; paused = false;
   arrived = 0; results = [];
   plate = { cake: false, toppings: [] };
   emptyPan(); drawPlate();
   trashEl.hidden = !settings.burn;
-  overlayEl.hidden = true;
-  saveProgress();
   setSeats(settings.crowd ? CROWD_SEATS[settings.level] : 1);
   seats.forEach((s, i) => { s.wait = i * CROWD_ARRIVAL_SEC; s.root.classList.add("is-empty"); });
   arrive(seats[0]);
@@ -453,11 +381,11 @@ function arrive(seat) {
   seat.pic.replaceChildren(makePic(seat.customer));
   seat.customerEl.setAttribute("aria-label", "Klient: " + seat.customer.name);
   wake();
-  drawOrders(); drawStars();
+  drawOrders();
   react(seat.customerEl, "is-yes");
   say(seat.customer.name + " prosi o naleśnik. Dodatki: " + seat.order.map((n) => n.item.name + " " + n.count).join(", "));
 }
-function finishCustomer(seat, served, face) {
+function finishCustomer(seat, served, words) {
   // klient się zmienia, więc podświetlone cele i niesiony talerz tracą ważność
   if ((drag && drag.kind === "plate") || (selected && selected.kind === "plate")) cancelInput();
   showHint(null);
@@ -465,25 +393,25 @@ function finishCustomer(seat, served, face) {
   seat.order = null;
   seat.wait = NEXT_CUSTOMER_SEC;
   const el = document.createElement("span");
-  el.className = "bubble__happy"; el.textContent = face;
+  el.className = "bubble__happy"; el.textContent = words;
   seat.bubble.classList.remove("is-ready");
   seat.bubble.replaceChildren(el);
-  drawOrders(); drawStars();
+  drawOrders();
+  kit.setStars(results);
 }
 function serve(seat) {
-  servedTotal++;
-  saveProgress();
+  kit.addWin();
   sounds.happy();
   react(seat.customerEl, "is-yes");
   plate = { cake: false, toppings: [] };
   drawPlate();
   say("Pyszne! Dziękuję!");
-  finishCustomer(seat, true, "😋");
+  finishCustomer(seat, true, "Mniam!");
 }
 function customerLeaves(seat) {
   sounds.bye();
   say(seat.customer.name + " nie może dłużej czekać.");
-  finishCustomer(seat, false, "👋");
+  finishCustomer(seat, false, "Pa, pa!");
   // dodatki, których nikt inny nie chce, znikają; naleśnik zostaje dla następnego
   if (!waiting().some((s) => fits(s.order))) { plate.toppings = []; drawPlate(); drawOrders(); }
 }
@@ -505,64 +433,11 @@ function tickSeats(dt) {
   if (results.length === CUSTOMERS_PER_ROUND && seats.every((s) => s.wait <= 0)) endRound();
 }
 
-// ===== Ekrany =====
-function showOverlay({ title, text, main, onMain, second, onSecond, setup }) {
-  $("ovTitle").textContent = title;
-  $("ovText").textContent = text;
-  $("setup").hidden = !setup;
-  mainBtn.textContent = main; mainBtn.onclick = onMain;
-  secondBtn.hidden = !second;
-  if (second) { secondBtn.textContent = second; secondBtn.onclick = onSecond; }
-  overlayEl.hidden = false;
-  mainBtn.focus({ preventScroll: true });
-}
-function showStart() {
-  cancelInput();
-  running = false; paused = false;
-  drawSettings();
-  showOverlay({ title: "Naleśnikarnia", text: "Przeciągaj myszą i zrób naleśnik z obrazka.", main: "GRAJ", onMain: startRound, setup: true });
-}
 function endRound() {
-  running = false;
   const served = results.filter(Boolean).length;
-  drawStars();
-  drawSettings();
-  showOverlay({
-    title: served === CUSTOMERS_PER_ROUND ? "Brawo!" : "Koniec zmiany!",
-    text: `Najedzeni klienci: ${served} z ${CUSTOMERS_PER_ROUND}. Razem od początku: ${servedTotal}.`,
-    main: "JESZCZE RAZ", onMain: startRound, setup: true
-  });
+  kit.finish(served === CUSTOMERS_PER_ROUND ? "Wszyscy najedzeni!" : "Koniec zmiany",
+    `Najedzeni klienci: ${served} z ${CUSTOMERS_PER_ROUND}. Razem od początku: ${kit.total}.`);
 }
-function pause() {
-  if (!running || paused) return;
-  cancelInput();
-  paused = true;
-  showOverlay({
-    title: "Pauza", text: "Naleśniki poczekają.",
-    main: "DALEJ", onMain: () => { paused = false; overlayEl.hidden = true; },
-    second: "Od nowa", onSecond: showStart
-  });
-}
-function drawSettings() {
-  for (const b of document.querySelectorAll("[data-level]")) b.setAttribute("aria-pressed", String(+b.dataset.level === settings.level));
-  $("optTimer").checked = settings.timer;
-  $("optBurn").checked = settings.burn;
-  $("optCrowd").checked = settings.crowd;
-}
-$("levels").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-level]");
-  if (b) { settings.level = +b.dataset.level; drawSettings(); }
-});
-$("optTimer").addEventListener("change", (e) => { settings.timer = e.target.checked; });
-$("optBurn").addEventListener("change", (e) => { settings.burn = e.target.checked; });
-$("optCrowd").addEventListener("change", (e) => { settings.crowd = e.target.checked; });
-$("pauseBtn").addEventListener("click", pause);
-$("soundBtn").addEventListener("click", (e) => {
-  soundOn = !soundOn;
-  e.currentTarget.textContent = soundOn ? "🔊" : "🔇";
-  e.currentTarget.setAttribute("aria-pressed", String(soundOn));
-});
-document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 
 // ===== Zegar gry =====
 function tickPan(dt) {
@@ -588,21 +463,12 @@ function update(dt) {
   else if (pan.state === "golden") setBar(cookBar, settings.burn ? 1 - pan.time / BURN_SEC : 1, smoked);
   else setBar(cookBar, 0, false);
   tickSeats(dt);
-  if (!running || waiting().length === 0) return;
+  if (!kit.running || waiting().length === 0) return;
   idle += dt;
   showHint(idle >= HINT_AFTER_SEC && !drag && !selected ? nextStep() : null);
-}
-let last = 0;
-function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
-  last = now;
-  if (running && !paused) update(dt);
-  requestAnimationFrame(loop);
 }
 
 setSeats(1);
 seats[0].pic.append(makePic(CUSTOMERS[0]));
-drawPlate(); drawPan(); drawStars();
-trashEl.hidden = !settings.burn;
-showStart();
-requestAnimationFrame(loop);
+drawPlate(); drawPan();
+trashEl.hidden = true;

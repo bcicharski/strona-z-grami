@@ -1,0 +1,48 @@
+:root { --key: min(8.4vw, 11.2vh, 84px); --left: #cfe6fb; --right: #ffe0b8; }
+body { background: #e4ebf1; }
+.desk { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; justify-items: center; }
+
+/* Bieżnia: zwierzak rusza się z każdą literą */
+.track { position: relative; width: 100%; height: clamp(56px, 11vh, 84px); background: #7cbf63; border-bottom: 8px solid #c79a5a; }
+.track__finish {
+  position: absolute; right: 5vw; top: 0; bottom: 0; width: 20px;
+  background: repeating-conic-gradient(#06182e 0 25%, #fff 0 50%) 0 0 / 20px 20px;
+}
+.runner { position: absolute; bottom: 0; width: clamp(46px, 9vh, 70px); height: clamp(46px, 9vh, 70px); transition: left .3s ease-out; }
+.runner--turtle { transition: none; }
+
+.task { display: flex; align-items: center; justify-content: center; gap: 4vw; min-height: 0; padding: 8px; }
+.task__pic { width: min(24vh, 26vw); height: min(24vh, 26vw); }
+.word { display: flex; gap: 8px; }
+.letter {
+  display: grid; place-items: center; width: min(8.5vw, 13vh); height: min(10.5vw, 16vh);
+  border-bottom: 6px solid #9aabba; font-size: min(8vw, 12vh); font-weight: 700; line-height: 1; color: #52667a;
+}
+.letter.is-now { color: var(--gz-ink); background: var(--gz-yellow); border-color: var(--gz-yellow-dark); border-radius: 8px 8px 0 0; }
+.letter.is-done { color: #226b12; border-color: #3fae3a; }
+
+.keyboard { display: grid; gap: 6px; padding: 12px 14px 14px; margin-bottom: 8px; border-radius: 14px; background: #44576b; }
+.keyboard__row { display: flex; gap: 6px; }
+.keyboard__row:nth-child(2) { margin-left: calc(var(--key) * .28); }
+.keyboard__row:nth-child(3) { margin-left: calc(var(--key) * .78); }
+.key {
+  width: var(--key); height: var(--key); padding: 0 0 8px; border: 0; border-radius: 9px; cursor: pointer; touch-action: manipulation;
+  background: var(--left); box-shadow: inset 0 -7px 0 rgba(6, 24, 46, .25);
+  font-size: calc(var(--key) * .46); font-weight: 700;
+}
+.key--right { background: var(--right); }
+.key.is-down { box-shadow: inset 0 -2px 0 rgba(6, 24, 46, .25); padding-bottom: 3px; }
+.key.is-hint { background: var(--gz-yellow); box-shadow: inset 0 0 0 5px var(--gz-ink); padding-bottom: 0; }
+.key.is-good { background: var(--gz-green); }
+.key.is-bad { background: #ff9c8c; }
+.key:focus-visible { outline: 4px solid #fff; outline-offset: 1px; }
+.is-blank .key:not(.is-good, .is-bad) { color: transparent; }
+@media (max-aspect-ratio: 1/1) { .task { flex-direction: column; } .word { gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .runner { transition: none; } }
+/* Telefon: 10 klawiszy musi się zmieścić w wąskim ekranie */
+@media (max-width: 560px) {
+  :root { --key: calc((100vw - 48px) / 10); }
+  .keyboard { gap: 6px 3px; padding: 8px 6px 10px; }
+  .keyboard__row { gap: 3px; }
+  .key { height: 48px; border-radius: 6px; font-size: 20px; }
+}

@@ -1,0 +1,10 @@
+body, .scene { background: #6db35c; }
+.tip {
+  position: absolute; left: 50%; bottom: 18px; margin: 0; padding: 10px 26px 16px; transform: translateX(-50%);
+  border-radius: 10px; background: var(--gz-key); box-shadow: inset 0 -7px 0 var(--gz-key-dark);
+  font-size: 26px; font-weight: 700; white-space: nowrap; pointer-events: none;
+}
+.pad { position: absolute; bottom: 18px; gap: 12px; }
+.pad--left { left: 14px; }
+.pad--right { right: 14px; }
+@media (pointer: coarse) { .tip { bottom: 104px; } }

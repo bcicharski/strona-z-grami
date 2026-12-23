@@ -1,7 +1,7 @@
 # Strona z grami: zasady projektu
 
 Statyczna strona z grami przeglądarkowymi dla 7-latka. Gry ćwiczą motorykę małą, mysz i klawiaturę.
-Opis struktury, plan gier i format zapisu postępów: `docs/architecture.md`.
+Struktura i zapis postępów: `docs/architecture.md`. Zasady gier: `docs/GRY.md`. Grafiki: `docs/GRAFIKI.md`.
 
 ## Istniejące gry są nietykalne
 
@@ -27,7 +27,10 @@ Dotyczy `Snake/` i `Rocket/`.
 ## Wspólny styl
 
 - `shared/theme.css` jest podpinany także w grach, więc zawiera wyłącznie zmienne `--gz-*` i klasy `.gz-*`. Bez selektorów elementów (`body`, `button`), bo zmieniłyby wygląd gier.
-- Style samego menu są w `index.html`.
+- Style samego menu są w `shared/menu.css`, a wspólny wygląd nowych gier w `shared/game-kit.css`. Starych gier nie podpinamy do żadnego z nich.
+- Nowe gry używają `shared/game-kit.js`: ekran startowy, trzy poziomy, opcje trudności, gwiazdki, pauza i zapis. Nie pisz tego od nowa w grze.
+- Motyw wyglądu to klawiatura: przyciski wyglądają jak klawisze. Bez emoji jako ikon, bez gradientów i rozmyć.
+- Każda grafika nowej gry to plik PNG wpisany w `graphics.js` i opisany w `images/README.md`, żeby dało się go podmienić.
 
 ## Interfejs dla 7-latka
 

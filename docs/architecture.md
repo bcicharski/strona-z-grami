@@ -3,17 +3,23 @@
 ## Struktura plików
 
 ```
-index.html               menu główne: kafelki gier, eksport i import postępów
+index.html               menu główne w kształcie klawiatury
 CLAUDE.md                zasady projektu
 shared/
-  theme.css              wspólne kolory (--gz-*) i przycisk powrotu (.gz-home)
+  theme.css              kolory (--gz-*) i przycisk powrotu (.gz-home), także dla starych gier
   progress.js            zapis, eksport i import postępów (window.GameProgress)
+  menu.css, menu.js      wygląd i działanie menu głównego
+  menu/                  obrazki na klawiszach menu
+  game-kit.css           wspólny wygląd nowych gier
+  game-kit.js            wspólna obudowa nowych gier (window.GameKit)
 docs/
   architecture.md        ten plik
+  GRY.md                 zasady i założenia gier
+  GRAFIKI.md             jak podmienić grafiki
   SESJA-<n>-PODSUMOWANIE.md
-Pancakes/                Naleśnikarnia
+Pancakes/ Maze/ Race/ Letters/ Aim/    nowe gry, wszystkie tak samo zbudowane:
   index.html, style.css  strona i wygląd
-  graphics.js            lista klientów, składników i sprzętów z nazwami plików
+  graphics.js            lista grafik z nazwami plików i zapasowym emoji
   game.js                logika gry, ustawienia na górze pliku
   images/                grafiki do podmiany, opis w images/README.md
 Snake/                   gra istniejąca
@@ -37,19 +43,26 @@ Na starcie etapu 1 były tylko foldery `Snake/` i `Rocket/`.
 | `snake` | Wąż | strzałki lub WSAD | `Snake/` | działa |
 | `rocket` | Rakieta | strzałki lub WSAD, mysz, dotyk | `Rocket/` | działa |
 | `pancakes` | Naleśnikarnia | przeciąganie myszą (Drag&Drop) | `Pancakes/` | działa |
-| `maze` | Labirynt | precyzyjne prowadzenie myszy | `Maze/` | plan |
-| `race` | Wyścig | WSAD i spacja, dwie ręce | `Race/` | plan |
-| `letters` | Literkowy Trener | położenie liter na klawiaturze | `Letters/` | plan |
-| `aim` | Celuj i działaj (nazwa robocza) | celowanie myszą i akcja spacją | `Aim/` | plan |
+| `maze` | Labirynt | precyzyjne prowadzenie myszy | `Maze/` | działa |
+| `race` | Wyścig | WSAD i spacja, dwie ręce | `Race/` | działa |
+| `letters` | Literkowy Trener | położenie liter na klawiaturze | `Letters/` | działa |
+| `aim` | Fotosafari | celowanie myszą i zdjęcie spacją | `Aim/` | działa |
 
 Każda nowa gra dostaje własny folder z plikiem `index.html`, więc powrót do menu to zawsze `../index.html`.
 
 ### Jak dodać nową grę
 
-1. Utwórz folder z `index.html` i podepnij `../shared/theme.css`.
-2. Dodaj link `.gz-home .gz-home--corner` do `../index.html`. Zostaw na niego miejsce w lewym górnym rogu.
-3. Podepnij `../shared/progress.js` i zapisuj wynik we wspólnym obiekcie (niżej).
-4. W menu zamień kafelek „Wkrótce” na link i dodaj `data-best` z id gry.
+1. Skopiuj folder `Race/` i podmień tytuł oraz `<main>` w `index.html`.
+2. W `game.js` wywołaj `GameKit.create({ id, title, intro, levels, options, roundSize, onStart, onTick, onPause })`. Dostajesz ekran startowy, gwiazdki, pauzę, dźwięk i zapis.
+3. Dopisz id w `GAME_IDS` w `shared/progress.js`.
+4. W `index.html` dodaj klawisz `<a class="key">` z `data-key` i `data-best`.
+
+## GameKit
+
+- `kit.settings`: `level` i opcje. `kit.running`, `kit.paused`, `kit.total`.
+- `kit.addWin()` zapisuje jedno ukończone zadanie, `kit.setStars(results)` rysuje gwiazdki, `kit.finish(nagłówek, tekst)` kończy rundę.
+- `onTick(dt)` dostaje sekundy, najwyżej 0,1, i nie działa w czasie pauzy. Całą grę można więc przetestować, wołając `update(dt)` w pętli.
+- `GameKit.pic(item)` tworzy obrazek z zapasowym emoji, `GameKit.draw(...)` rysuje go na canvas.
 
 ## Zapis postępów
 
@@ -63,7 +76,10 @@ Główny zapis to `localStorage`, klucz `gry-postepy`:
     "snake": { "best": 12, "speed": 1 },
     "rocket": { "best": 840, "kidMode": false },
     "pancakes": { "best": 15, "level": 2, "timer": false, "burn": true, "crowd": false },
-    "maze": {}, "race": {}, "letters": {}, "aim": {}
+    "maze": { "best": 20, "level": 1, "walls": false, "ghost": true, "timer": false },
+    "race": { "best": 9, "level": 1, "rival": true, "timer": false },
+    "letters": { "best": 10, "level": 2, "turtle": false, "blank": false },
+    "aim": { "best": 5, "level": 1, "bird": false, "timer": false }
   }
 }
 ```
@@ -91,9 +107,9 @@ Wąż i Rakieta zapisują dane pod własnymi kluczami i tego nie zmieniamy. `pro
 
 Przy odczycie klucze gier mają pierwszeństwo, bo są najświeższe.
 
-### Naleśnikarnia
+### Nowe gry
 
-`best` to łączna liczba obsłużonych klientów. `level` (1–3), `timer` (klienci się spieszą), `burn` (przypalanie) i `crowd` (kilku klientów naraz) to ustawienia gry.
+`best` to łączna liczba ukończonych zadań: klientów, labiryntów, wyścigów, zadań z literami i stron albumu. Pozostałe pola to ostatnio wybrany poziom i opcje.
 
 ### Eksport i import
 
@@ -109,17 +125,12 @@ Przeglądarka nie może sama nadpisywać pliku na dysku, dlatego plik `.json` je
 - Postępy są osobne dla każdej przeglądarki i każdego adresu. Wersja z dysku i wersja z GitHub Pages nie widzą swoich zapisów. Do przenoszenia służy eksport i import.
 - Dostęp do `localStorage` na `file://` zależy od przeglądarki. Jeśli menu nie pokazuje rekordów z gier, użyj Chrome lub Edge albo wersji z GitHub Pages.
 
-## Naleśnikarnia
+## Wygląd
 
-- **Cel gry:** złożyć naleśnik z obrazka i podać go klientowi. Runda to 5 klientów.
-- **Kolejność:** ciasto na patelnię, złoty naleśnik na talerz, dodatki, talerz do klienta. Następny naleśnik można smażyć wcześniej.
-- **Poziomy:** 1 dodatek; 2–3 różne dodatki; liczenie sztuk (razem najwyżej 6, tyle jest miejsc na naleśniku).
-- **Bez przegranej.** Zły dodatek wraca na półkę, a klient kręci głową.
-- **Kilku klientów naraz** (opcja, domyślnie wyłączona): na poziomie 1 czeka do 2 osób, na poziomach 2 i 3 do 3. Każdy ma własne zamówienie, a talerz i patelnia są wspólne. Dodatek jest przyjęty, gdy talerz nadal pasuje do zamówienia któregoś z czekających. Runda nadal ma 5 klientów.
-- **Dwie pozostałe opcje, domyślnie wyłączone:** klienci się spieszą (60, 75 lub 90 s, potem klient wychodzi bez gwiazdki; przy kilku klientach czas jest 1,7 raza dłuższy) oraz przypalanie (po 9 s dym, po 15 s przypalony naleśnik do kosza).
-- **Sterowanie:** Pointer Events, bez wbudowanego Drag&Drop przeglądarki, bo ten nie działa dobrze na dotyku. Działa też klik w rzecz i klik w cel oraz Tab i Enter.
-- **Każda rzecz ma jeden cel** (`TARGETS` w `game.js`). Wyjątkiem jest talerz, który można podać każdemu czekającemu. Upuścić można z marginesem 45 px.
-- **Grafiki:** podmiana przez nadpisanie pliku PNG. Brak pliku oznacza emoji z `graphics.js`.
+- Motyw to klawiatura, bo strona uczy jej używać. Przyciski wyglądają jak klawisze i zapadają się po naciśnięciu.
+- W menu cyfry 1–7 otwierają gry, a spacja losuje. Na telefonie są dwie kolumny.
+- Krój to Bahnschrift z systemu (Windows), z zapasem dla innych systemów. Nic się nie pobiera.
+- Zasady i poziomy gier: `GRY.md`.
 
 ## Przycisk powrotu w istniejących grach
 

@@ -3,35 +3,11 @@
   --counter: #d99a5b;
   --counter-dark: #a96c36;
   --good: #3fae3a;
-  --warn: #e8472f;
   --item: min(19vw, 34vh);      /* talerz, patelnia, klient */
   --guest: var(--item);
   --shelf-item: min(11.5vw, 19vh, 130px);
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; margin: 0; }
-body {
-  display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
-  background: var(--wall); color: var(--gz-ink); font-family: var(--gz-font);
-  user-select: none; -webkit-user-select: none;
-}
-button { font: inherit; color: inherit; }
-[hidden] { display: none !important; }
-.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-.pic { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-
-.top {
-  display: flex; align-items: center; justify-content: space-between;
-  height: 66px; padding: 0 8px 0 150px; background: var(--gz-bg);
-}
-.stars { display: flex; gap: 6px; font-size: 36px; line-height: 1; color: var(--gz-line); }
-.stars .is-served { color: var(--gz-yellow); }
-.stars .is-now { color: var(--gz-dim); }
-.top__buttons { display: flex; gap: 8px; }
-.icon {
-  width: 50px; height: 50px; border: 3px solid var(--gz-line); border-radius: 14px;
-  background: var(--gz-panel); color: var(--gz-text); font-size: 20px; cursor: pointer;
-}
+body { grid-template-rows: 66px 1fr auto; background: var(--wall); }
 
 .stage {
   display: grid; grid-template-columns: repeat(4, auto); align-items: center; justify-content: space-evenly;
@@ -41,7 +17,7 @@ button { font: inherit; color: inherit; }
   position: relative; padding: 0; border: 0; border-radius: 28px; background: none;
   cursor: grab; touch-action: none;
 }
-.slot:focus-visible, .icon:focus-visible, .big:focus-visible, .levels button:focus-visible {
+.slot:focus-visible {
   outline: 5px solid var(--gz-bg); outline-offset: 3px;
 }
 /* Jeden klient: klient i dymek to osobne kolumny sceny. Kilku: patrz .is-crowd */
@@ -73,7 +49,7 @@ button { font: inherit; color: inherit; }
   content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
   color: var(--good); font-size: calc(var(--guest) * .32); font-weight: 900;
 }
-.bubble__happy { font-size: calc(var(--guest) * .5); line-height: 1; align-self: center; }
+.bubble__happy { font-size: calc(var(--guest) * .24); font-weight: 700; line-height: 1; align-self: center; }
 
 .bubble.is-ready { box-shadow: 0 0 0 6px var(--gz-green); }
 .guest.is-empty > * { visibility: hidden; }
@@ -90,13 +66,6 @@ button { font: inherit; color: inherit; }
   border: 12px solid transparent; border-top: 15px solid #fff; border-bottom: 0;
 }
 
-.bar {
-  display: block; width: 80%; height: 16px; margin: 8px auto 0; border-radius: 99px;
-  background: rgba(6, 24, 46, .22); overflow: hidden;
-}
-.bar__fill { display: block; width: 100%; height: 100%; background: var(--good); transform-origin: left; transform: scaleX(0); }
-.bar.is-warn .bar__fill { background: var(--warn); }
-
 .shelf {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
   padding: 14px 10px; background: var(--counter); border-top: 10px solid var(--counter-dark);
@@ -111,40 +80,11 @@ button { font: inherit; color: inherit; }
 .is-target { box-shadow: 0 0 0 7px var(--gz-green); }
 .is-selected { box-shadow: 0 0 0 7px var(--gz-yellow), 0 0 0 11px var(--gz-ink); }
 .is-hint { animation: hint 1s ease-in-out infinite; }
-.is-no { animation: no .4s ease-out; }
-.is-yes { animation: yes .5s ease-out; }
 .is-lifted { opacity: .3; }
 .is-smoking .pan__cake { animation: no .35s linear infinite; }
 .ghost { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; }
 .ghost.is-back { transition: transform .25s ease-out; }
 @keyframes hint { 50% { transform: scale(1.08); } }
-@keyframes no { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
-@keyframes yes { 40% { transform: translateY(-16px) scale(1.06); } }
-
-.overlay { position: fixed; inset: 66px 0 0; z-index: 20; display: grid; place-items: center; padding: 10px; overflow: auto; background: rgba(11, 37, 69, .82); }
-.card { width: min(620px, 100%); padding: 22px; border-radius: 28px; background: #fff; text-align: center; }
-.card h1 { margin: 0 0 8px; font-size: clamp(30px, 6vw, 44px); font-weight: 900; line-height: 1.1; }
-.card p { margin: 0 0 16px; font-size: 20px; font-weight: 700; }
-.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-.levels button {
-  min-height: 92px; padding: 8px; border: 4px solid #c9d8e6; border-radius: 20px; background: #eef5fa;
-  font-size: 17px; font-weight: 800; cursor: pointer;
-}
-.levels b { display: block; font-size: 32px; line-height: 1.1; }
-.levels button[aria-pressed="true"] { border-color: var(--gz-ink); background: var(--gz-yellow); }
-.option {
-  display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 6px 14px; margin-bottom: 8px;
-  border-radius: 16px; background: #eef5fa; font-size: 19px; font-weight: 800; text-align: left; cursor: pointer;
-}
-.option input { width: 30px; height: 30px; flex-shrink: 0; accent-color: var(--good); cursor: pointer; }
-.card__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
-.big {
-  min-height: 66px; padding: 12px 34px; border: 0; border-radius: 20px; background: var(--gz-green);
-  font-size: 26px; font-weight: 900; cursor: pointer;
-}
-.big--second { background: #dbe7f1; }
-
-@media (max-width: 1199px), (max-aspect-ratio: 17/10) { .top { padding-left: 74px; } }
 @media (max-aspect-ratio: 1/1) {
   :root { --item: min(34vw, 23vh); --shelf-item: min(20vw, 11vh); }
   .stage { grid-template-columns: repeat(2, auto); }
@@ -152,12 +92,7 @@ button { font: inherit; color: inherit; }
   .is-crowd .stage { grid-template-columns: repeat(2, auto); }
   .is-crowd .guests { grid-column: 1 / -1; justify-content: center; gap: 4vw; }
 }
-@media (max-width: 480px) { .stars { font-size: 26px; gap: 2px; } }
-@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
-  .card { padding: 12px; } .card h1 { font-size: 26px; } .card p { margin-bottom: 8px; }
-  .levels button { min-height: 60px; } .levels b { font-size: 22px; } .option { min-height: 44px; margin-bottom: 5px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .is-hint { animation: none; box-shadow: 0 0 0 7px var(--gz-green); }
-  .is-no, .is-yes, .is-smoking .pan__cake { animation: none; }
+  .is-smoking .pan__cake { animation: none; }
 }

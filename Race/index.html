@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wyścig</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/game-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="scene">
+  <canvas id="canvas" aria-label="Tor wyścigowy"></canvas>
+  <p class="tip" id="tip" hidden></p>
+  <div class="touch pad pad--left"><button type="button" data-hold="left" aria-label="W lewo">A</button><button type="button" data-hold="right" aria-label="W prawo">D</button></div>
+  <div class="touch pad pad--right"><button type="button" data-hold="gas" aria-label="Gaz">W</button><button type="button" data-hold="jump" aria-label="Skok">Skok</button></div>
+</main>
+
+<script src="../shared/progress.js"></script>
+<script src="../shared/game-kit.js"></script>
+<script src="graphics.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

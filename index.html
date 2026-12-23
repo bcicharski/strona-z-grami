@@ -3,199 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moje gry</title>
+<title>Moje gry: mysz i klawiatura</title>
 <link rel="stylesheet" href="shared/theme.css">
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; padding: 24px 20px;
-    background: var(--gz-bg); color: var(--gz-text); font-family: var(--gz-font);
-  }
-  main, footer { max-width: 1080px; margin: 0 auto; }
-  h1 { margin: 0 0 18px; font-size: clamp(34px, 6vw, 52px); font-weight: 900; line-height: 1.1; }
-  h2 { margin: 28px 0 12px; font-size: 24px; font-weight: 900; }
-  .grid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-  .grid--play { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .grid--soon { grid-template-columns: repeat(4, 1fr); }
-
-  .tile { display: flex; height: 100%; border-radius: 22px; }
-  .tile__name { display: block; font-weight: 900; line-height: 1.15; }
-  .tile__info { display: block; font-weight: 700; }
-  .tile__info[hidden] { display: none; }
-
-  .tile--play {
-    flex-direction: column; align-items: center; gap: 12px; min-height: 230px; padding: 22px 18px; text-align: center;
-    color: var(--gz-ink); text-decoration: none; transition: transform .15s ease-out;
-  }
-  .tile--play:hover { transform: translateY(-4px); }
-  .tile--play:active { transform: translateY(2px); }
-  .tile--play:focus-visible { outline: 6px solid var(--gz-text); outline-offset: 3px; }
-  .tile--snake { background: var(--gz-green); }
-  .tile--rocket { background: var(--gz-yellow); }
-  .tile--pancakes { background: var(--gz-orange); }
-  .tile--play .tile__icon { font-size: clamp(64px, 9vw, 104px); line-height: 1; }
-  .tile--play .tile__name { font-size: clamp(28px, 3.4vw, 36px); }
-  .tile--play .tile__info { margin-top: 6px; font-size: 18px; }
-
-  .tile--soon {
-    flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px;
-    background: var(--gz-panel); text-align: center;
-  }
-  .tile--soon .tile__icon { font-size: 48px; line-height: 1; opacity: .75; }
-  .tile--soon .tile__name { font-size: 19px; }
-  .tile--soon .tile__info { font-size: 15px; color: var(--gz-dim); }
-  .badge {
-    margin-top: auto; padding: 5px 12px; border-radius: 999px;
-    background: var(--gz-bg); color: var(--gz-yellow); font-size: 15px; font-weight: 900;
-  }
-
-  footer { margin-top: 32px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .action {
-    min-height: 54px; padding: 10px 20px; border: 3px solid var(--gz-line); border-radius: 16px;
-    background: var(--gz-panel); color: var(--gz-text); font: 800 17px/1.2 var(--gz-font); cursor: pointer;
-  }
-  .action:hover { background: var(--gz-line); }
-  .action:focus-visible { outline: 4px solid var(--gz-yellow); outline-offset: 2px; }
-  .status { min-height: 1.5em; margin: 12px 0 0; font-size: 17px; font-weight: 700; color: var(--gz-dim); }
-  .status--error { color: #ffb3ab; }
-
-  @media (max-width: 900px) { .grid--soon { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
-  @media (prefers-reduced-motion: reduce) { .tile--play { transition: none; } }
-</style>
+<link rel="stylesheet" href="shared/menu.css">
 </head>
 <body>
-<main>
+<header>
   <h1>W co gramy?</h1>
-  <ul class="grid grid--play">
-    <li>
-      <a class="tile tile--play tile--snake" href="Snake/index.html">
-        <span class="tile__icon" aria-hidden="true">🐍</span>
-        <span>
-          <span class="tile__name">Wąż</span>
-          <span class="tile__info">Zbieraj jabłka</span>
-          <span class="tile__info" data-best="snake" hidden></span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="tile tile--play tile--rocket" href="Rocket/index.html">
-        <span class="tile__icon" aria-hidden="true">🚀</span>
-        <span>
-          <span class="tile__name">Rakieta</span>
-          <span class="tile__info">Leć i omijaj przeszkody</span>
-          <span class="tile__info" data-best="rocket" hidden></span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="tile tile--play tile--pancakes" href="Pancakes/index.html">
-        <span class="tile__icon" aria-hidden="true">🥞</span>
-        <span>
-          <span class="tile__name">Naleśnikarnia</span>
-          <span class="tile__info">Przeciągaj i nakarm zwierzaki</span>
-          <span class="tile__info" data-best="pancakes" data-label="Najedzeni klienci" hidden></span>
-        </span>
-      </a>
-    </li>
-  </ul>
+  <p>Kliknij klawisz albo naciśnij jego cyfrę na klawiaturze.</p>
+</header>
 
-  <h2>Nowe gry</h2>
-  <ul class="grid grid--soon">
-    <li class="tile tile--soon">
-      <span class="tile__icon" aria-hidden="true">🧭</span>
-      <span class="tile__name">Labirynt</span>
-      <span class="tile__info">Prowadź myszą</span>
-      <span class="badge">Wkrótce</span>
-    </li>
-    <li class="tile tile--soon">
-      <span class="tile__icon" aria-hidden="true">🏎️</span>
-      <span class="tile__name">Wyścig</span>
-      <span class="tile__info">WSAD i spacja</span>
-      <span class="badge">Wkrótce</span>
-    </li>
-    <li class="tile tile--soon">
-      <span class="tile__icon" aria-hidden="true">🔤</span>
-      <span class="tile__name">Literkowy Trener</span>
-      <span class="tile__info">Szukaj liter</span>
-      <span class="badge">Wkrótce</span>
-    </li>
-    <li class="tile tile--soon">
-      <span class="tile__icon" aria-hidden="true">🎯</span>
-      <span class="tile__name">Celuj i działaj</span>
-      <span class="tile__info">Mysz i spacja</span>
-      <span class="badge">Wkrótce</span>
-    </li>
-  </ul>
+<!-- Menu jest klawiaturą: cyfry 1-7 i spacja naprawdę działają -->
+<main class="keyboard">
+  <a class="key key--snake" href="Snake/index.html" data-key="1">
+    <span class="key__digit" aria-hidden="true">1</span>
+    <img src="shared/menu/snake.png" alt="" width="400" height="400">
+    <span class="key__name">Wąż</span>
+    <span class="key__skill">strzałki</span>
+    <span class="key__best" data-best="snake" data-label="Rekord" hidden></span>
+  </a>
+  <a class="key key--rocket" href="Rocket/index.html" data-key="2">
+    <span class="key__digit" aria-hidden="true">2</span>
+    <img src="shared/menu/rocket.png" alt="" width="400" height="400">
+    <span class="key__name">Rakieta</span>
+    <span class="key__skill">strzałki lub mysz</span>
+    <span class="key__best" data-best="rocket" data-label="Rekord" hidden></span>
+  </a>
+  <a class="key key--pancakes" href="Pancakes/index.html" data-key="3">
+    <span class="key__digit" aria-hidden="true">3</span>
+    <img src="shared/menu/pancakes.png" alt="" width="400" height="400">
+    <span class="key__name">Naleśnikarnia</span>
+    <span class="key__skill">przeciąganie myszą</span>
+    <span class="key__best" data-best="pancakes" data-label="Najedzeni klienci" hidden></span>
+  </a>
+  <a class="key key--maze" href="Maze/index.html" data-key="4">
+    <span class="key__digit" aria-hidden="true">4</span>
+    <img src="shared/menu/maze.png" alt="" width="400" height="400">
+    <span class="key__name">Labirynt</span>
+    <span class="key__skill">prowadzenie myszy</span>
+    <span class="key__best" data-best="maze" data-label="Labirynty" hidden></span>
+  </a>
+  <a class="key key--race" href="Race/index.html" data-key="5">
+    <span class="key__digit" aria-hidden="true">5</span>
+    <img src="shared/menu/race.png" alt="" width="400" height="400">
+    <span class="key__name">Wyścig</span>
+    <span class="key__skill">WSAD i spacja</span>
+    <span class="key__best" data-best="race" data-label="Wyścigi" hidden></span>
+  </a>
+  <a class="key key--letters" href="Letters/index.html" data-key="6">
+    <span class="key__digit" aria-hidden="true">6</span>
+    <img src="shared/menu/letters.png" alt="" width="400" height="400">
+    <span class="key__name">Literkowy Trener</span>
+    <span class="key__skill">pisanie liter</span>
+    <span class="key__best" data-best="letters" data-label="Zadania" hidden></span>
+  </a>
+  <a class="key key--aim" href="Aim/index.html" data-key="7">
+    <span class="key__digit" aria-hidden="true">7</span>
+    <img src="shared/menu/aim.png" alt="" width="400" height="400">
+    <span class="key__name">Fotosafari</span>
+    <span class="key__skill">mysz i spacja</span>
+    <span class="key__best" data-best="aim" data-label="Strony albumu" hidden></span>
+  </a>
+  <button class="key key--space" id="randomBtn" type="button">Spacja: wylosuj grę</button>
 </main>
 
 <footer>
   <h2>Dla rodzica</h2>
-  <div class="actions">
-    <button class="action" id="exportBtn" type="button">Eksportuj postępy (JSON)</button>
-    <button class="action" id="importBtn" type="button">Importuj postępy (JSON)</button>
-    <input id="importFile" type="file" accept=".json,application/json" aria-label="Plik z postępami" hidden>
-  </div>
+  <p>Postępy zapisują się w tej przeglądarce. Plik przyda się, gdy zmieniacie komputer.</p>
+  <button class="action" id="exportBtn" type="button">Eksportuj postępy (JSON)</button>
+  <button class="action" id="importBtn" type="button">Importuj postępy (JSON)</button>
+  <input id="importFile" type="file" accept=".json,application/json" aria-label="Plik z postępami" hidden>
   <p class="status" id="status" role="status"></p>
 </footer>
 
 <script src="shared/progress.js"></script>
-<script>
-(function () {
-  "use strict";
-  const statusEl = document.getElementById("status");
-  const fileInput = document.getElementById("importFile");
-
-  function showStatus(text, isError) {
-    statusEl.textContent = text;
-    statusEl.classList.toggle("status--error", Boolean(isError));
-  }
-
-  function refresh() {
-    const progress = GameProgress.load();
-    try { GameProgress.save(progress); } catch { /* bez zapisu menu nadal działa */ }
-    for (const el of document.querySelectorAll("[data-best]")) {
-      const best = progress.games[el.dataset.best].best || 0;
-      el.hidden = best === 0;
-      el.textContent = (el.dataset.label || "Rekord") + ": " + best;
-    }
-  }
-
-  document.getElementById("exportBtn").addEventListener("click", () => {
-    const url = URL.createObjectURL(new Blob([GameProgress.exportText()], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "postepy-gry-" + new Date().toISOString().slice(0, 10) + ".json";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showStatus("Plik z postępami trafia do pobranych plików.");
-  });
-
-  document.getElementById("importBtn").addEventListener("click", () => fileInput.click());
-
-  fileInput.addEventListener("change", () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        GameProgress.importText(reader.result);
-        refresh();
-        showStatus("Postępy wczytane. Z każdego rekordu został wyższy wynik.");
-      } catch (err) {
-        showStatus(err.message + " Nic nie zostało zmienione.", true);
-      }
-    };
-    reader.onerror = () => showStatus("Nie udało się odczytać pliku.", true);
-    reader.readAsText(file);
-    fileInput.value = "";   // pozwala wybrać ten sam plik drugi raz
-  });
-
-  // pageshow działa też przy powrocie przyciskiem Wstecz
-  window.addEventListener("pageshow", refresh);
-})();
-</script>
+<script src="shared/menu.js"></script>
 </body>
 </html>
