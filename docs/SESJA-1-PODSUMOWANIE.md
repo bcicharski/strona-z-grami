@@ -2,8 +2,8 @@
 
 ## Wymaga uwagi
 
-- Folder ma własne repozytorium: `bcicharski/strona-z-grami` (prywatne), gałąź `main`.
-- **GitHub Pages nie jest włączone.** Na darmowym planie GitHub wymaga do tego repozytorium publicznego.
+- Folder ma własne repozytorium: `bcicharski/strona-z-grami` (publiczne), gałąź `main`.
+- Strona działa na GitHub Pages: https://bcicharski.github.io/strona-z-grami/ (publikacja z `main`, każdy push ją aktualizuje).
 - `Snake/` i `Rocket/` to na starcie identyczne kopie gier z katalogu nadrzędnego. Od teraz się różnią, więc dalej pracujemy na wersjach w tym folderze.
 
 ## Co powstało
@@ -33,13 +33,14 @@
 | Powrót do menu myszą (Rakieta) i Enterem (Wąż) | OK |
 | Eksport, import na czystej przeglądarce, łączenie rekordów | OK |
 | Import złych plików | odrzucony, dane bez zmian |
+| GitHub Pages: menu, przejście do gry i powrót, wszystkie pliki | OK |
 | Błędy w konsoli | brak |
 
 Znaleziony i naprawiony błąd: kafelki pokazywały „Rekord: 0”, zanim ktokolwiek zagrał.
 
 ## Niesprawdzone
 
-- Firefox, Safari i GitHub Pages.
+- Firefox i Safari.
 - Prawdziwy dotyk na tablecie.
 - Pełna ścieżka: pobicie rekordu w grze, powrót i rekord na kafelku. Klucze sprawdzono, wpisując wartości ręcznie.
 - Okno wyboru pliku i pobieranie na dysk. Testowano kod, który za nimi stoi.
