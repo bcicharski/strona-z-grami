@@ -6,11 +6,16 @@
 <title>Moje gry: mysz i klawiatura</title>
 <link rel="stylesheet" href="shared/theme.css">
 <link rel="stylesheet" href="shared/menu.css">
+<script src="shared/timer.js"></script>
 </head>
 <body>
 <header>
   <h1>W co gramy?</h1>
   <p>Kliknij klawisz albo naciśnij jego cyfrę na klawiaturze.</p>
+  <div class="tools">
+    <div data-gz-timer></div>
+    <button class="action" id="settingsBtn" type="button">Ustawienia</button>
+  </div>
 </header>
 
 <!-- Menu jest klawiaturą: cyfry 1-7 i spacja naprawdę działają -->
@@ -76,7 +81,47 @@
   <p class="status" id="status" role="status"></p>
 </footer>
 
+<!-- Ustawienia minutnika dla dorosłego -->
+<dialog class="settings" id="settings" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">Czas grania</h2>
+  <form id="gateForm" autocomplete="off">
+    <label class="settings__field">PIN dorosłego
+      <input class="gz-pin" id="gatePin" type="text" inputmode="numeric" maxlength="6" autocomplete="off">
+    </label>
+    <p class="settings__error" id="gateError" role="alert"></p>
+    <div class="settings__buttons">
+      <button class="settings__main">Dalej</button>
+      <button type="button" data-close>Anuluj</button>
+    </div>
+  </form>
+  <form id="timerForm" autocomplete="off" novalidate>
+    <label class="settings__check"><input id="timerOn" type="checkbox"> Włącz minutnik</label>
+    <p id="timerLeft"></p>
+    <label class="settings__field">Ile minut można grać
+      <input id="timerMinutes" type="number" min="1" max="240" step="1">
+    </label>
+    <div class="settings__presets">
+      <button type="button" data-minutes="15">15 min</button>
+      <button type="button" data-minutes="30">30 min</button>
+      <button type="button" data-minutes="45">45 min</button>
+      <button type="button" data-minutes="60">60 min</button>
+    </div>
+    <label class="settings__check"><input id="timerVisible" type="checkbox"> Pokazuj, ile czasu zostało</label>
+    <label class="settings__field">PIN, od 4 do 6 cyfr
+      <input id="timerPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-describedby="pinHint">
+    </label>
+    <p class="settings__hint" id="pinHint">Chroni te ustawienia i dodawanie czasu. Puste pole: bez PIN-u. Nie wpisuj tu PIN-u do karty ani telefonu.</p>
+    <p class="settings__error" id="timerError" role="alert"></p>
+    <div class="settings__buttons">
+      <button class="settings__main" id="timerSave">Zapisz</button>
+      <button id="timerRestart">Zapisz i odlicz od nowa</button>
+      <button type="button" data-close>Anuluj</button>
+    </div>
+  </form>
+</dialog>
+
 <script src="shared/progress.js"></script>
 <script src="shared/menu.js"></script>
+<script src="shared/settings.js"></script>
 </body>
 </html>

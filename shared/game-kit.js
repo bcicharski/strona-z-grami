@@ -131,7 +131,9 @@
     soundBtn.setAttribute("aria-label", "Dźwięk"); soundBtn.setAttribute("aria-pressed", "true");
     pauseBtn.setAttribute("aria-label", "Pauza");
     buttons.append(soundBtn, pauseBtn);
-    top.append(home, stars, buttons);
+    const timerSlot = el("div", "top__timer");   // tu wstawia się minutnik z timer.js
+    timerSlot.dataset.gzTimer = "";
+    top.append(home, stars, timerSlot, buttons);
 
     // Ekran startowy, pauza i koniec rundy
     const overlay = el("div", "overlay"), card = el("div", "card");

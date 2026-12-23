@@ -8,7 +8,9 @@ CLAUDE.md                zasady projektu
 shared/
   theme.css              kolory (--gz-*) i przycisk powrotu (.gz-home), także dla starych gier
   progress.js            zapis, eksport i import postępów (window.GameProgress)
+  timer.js               minutnik na każdej stronie (window.GameTimer), style w theme.css
   menu.css, menu.js      wygląd i działanie menu głównego
+  settings.js            okno ustawień minutnika w menu
   menu/                  obrazki na klawiszach menu
   game-kit.css           wspólny wygląd nowych gier
   game-kit.js            wspólna obudowa nowych gier (window.GameKit)
@@ -55,7 +57,8 @@ Każda nowa gra dostaje własny folder z plikiem `index.html`, więc powrót do 
 1. Skopiuj folder `Race/` i podmień tytuł oraz `<main>` w `index.html`.
 2. W `game.js` wywołaj `GameKit.create({ id, title, intro, levels, options, roundSize, onStart, onTick, onPause })`. Dostajesz ekran startowy, gwiazdki, pauzę, dźwięk i zapis.
 3. Dopisz id w `GAME_IDS` w `shared/progress.js`.
-4. W `index.html` dodaj klawisz `<a class="key">` z `data-key` i `data-best`.
+4. Zostaw w `<head>` gry `shared/timer.js`. Musi być przed skryptem gry.
+5. W `index.html` dodaj klawisz `<a class="key">` z `data-key` i `data-best`.
 
 ## GameKit
 
@@ -124,6 +127,17 @@ Przeglądarka nie może sama nadpisywać pliku na dysku, dlatego plik `.json` je
 
 - Postępy są osobne dla każdej przeglądarki i każdego adresu. Wersja z dysku i wersja z GitHub Pages nie widzą swoich zapisów. Do przenoszenia służy eksport i import.
 - Dostęp do `localStorage` na `file://` zależy od przeglądarki. Jeśli menu nie pokazuje rekordów z gier, użyj Chrome lub Edge albo wersji z GitHub Pages.
+
+## Minutnik
+
+- Ustawia go dorosły w menu (`Ustawienia`). Stan jest w `localStorage`, klucz `gry-minutnik`: `on`, `minutes`, `left` (ms), `at`, `paused`, `visible`, `pin`.
+- Czas ubywa na każdej stronie, także w menu, ale tylko gdy karta jest widoczna. Otwarte ustawienia i przerwa zatrzymują odliczanie. Zamknięcie przeglądarki nie zeruje czasu.
+- Nowy dzień sam nie odnawia czasu: robi to dorosły.
+- **Przerwa** i **koniec czasu** zatrzymują grę z zewnątrz: `timer.js` podmienia `requestAnimationFrame` i nie przepuszcza naciśnięć klawiszy. Gry nic o tym nie wiedzą, więc logika Węża i Rakiety zostaje nietknięta. Warunek: ruch w grze musi iść z `requestAnimationFrame`, a nie z `setInterval`.
+- Po dodaniu czasu gra stoi na przerwie, aż dziecko kliknie „Gram dalej”.
+- Miejsce minutnika na stronie to element z atrybutem `data-gz-timer`. W nowych grach tworzy go `game-kit.js`.
+- PIN leży w przeglądarce otwartym tekstem i nie trafia do eksportu postępów. To blokada dla dziecka, a nie zabezpieczenie.
+- **Zapomniany PIN:** wyczyść dane tej strony w przeglądarce (najpierw eksportuj postępy) albo w konsoli (F12) wpisz `localStorage.removeItem("gry-minutnik")`.
 
 ## Wygląd
 

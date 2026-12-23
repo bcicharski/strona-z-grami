@@ -38,6 +38,7 @@
   randomBtn.addEventListener("click", openRandom);
   window.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    if (document.querySelector("dialog[open]")) return;   // cyfry trafiają do ustawień
     const key = games.find((g) => g.dataset.key === e.key);
     if (key) open(key);
     // na zaznaczonym przycisku spacja ma zrobić to, co ten przycisk

@@ -9,7 +9,7 @@ Dotyczy `Snake/` i `Rocket/`.
 
 - **Nie zmieniaj** logiki, fizyki, sterowania ani warunków wygranej i przegranej.
 - **Nie zmieniaj** struktury ani nazw plików w `Rocket/images/`. Obrazek balonu nazywa się `baloon.png` i tak ma zostać.
-- Dozwolone są tylko: przycisk powrotu do menu, podpięcie `shared/theme.css` i kolory otoczenia gry.
+- Dozwolone są tylko: przycisk powrotu do menu, podpięcie `shared/theme.css` i `shared/timer.js` (minutnik) oraz kolory otoczenia gry.
 - `Rocket/game.js` nie wymaga żadnych zmian. Rekordy obu gier czyta `shared/progress.js` z ich własnych kluczy `localStorage`.
 - `Rocket/CLAUDE.md` zawiera szczegółowe ustalenia gry o rakiecie. Przeczytaj go, zanim cokolwiek tam zmienisz.
 
@@ -28,6 +28,7 @@ Dotyczy `Snake/` i `Rocket/`.
 
 - `shared/theme.css` jest podpinany także w grach, więc zawiera wyłącznie zmienne `--gz-*` i klasy `.gz-*`. Bez selektorów elementów (`body`, `button`), bo zmieniłyby wygląd gier.
 - Style samego menu są w `shared/menu.css`, a wspólny wygląd nowych gier w `shared/game-kit.css`. Starych gier nie podpinamy do żadnego z nich.
+- Minutnik (`shared/timer.js`) jest w `<head>` każdej strony, przed skryptem gry. Zatrzymuje `requestAnimationFrame`, więc ruch w grze nie może iść z `setInterval`.
 - Nowe gry używają `shared/game-kit.js`: ekran startowy, trzy poziomy, opcje trudności, gwiazdki, pauza i zapis. Nie pisz tego od nowa w grze.
 - Motyw wyglądu to klawiatura: przyciski wyglądają jak klawisze. Bez emoji jako ikon, bez gradientów i rozmyć.
 - Każda grafika nowej gry to plik PNG wpisany w `graphics.js` i opisany w `images/README.md`, żeby dało się go podmienić.

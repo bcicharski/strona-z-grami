@@ -22,6 +22,7 @@ button { font: inherit; color: inherit; }
 .star.is-now { background: var(--gz-text); }
 .star.is-won { background: var(--gz-yellow); }
 .star.is-lost { background: #8a94a3; }
+.top__timer { margin: 0 12px 0 auto; }
 .top__buttons { display: flex; gap: 8px; }
 .icon {
   width: 50px; height: 50px; border: 0; border-radius: 10px; cursor: pointer;
@@ -77,6 +78,13 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 1199px), (max-aspect-ratio: 17/10) { .top { padding-left: 74px; } }
+/* Wąski ekran: minutnik mieści się tylko pod gwiazdkami */
+@media (max-width: 600px) {
+  .top { display: grid; grid-template-columns: 1fr auto; align-content: center; }
+  .top__timer { grid-row: 2; margin: 0; line-height: 0; }
+  .top__timer .gz-timer > * { height: 32px; }
+  .top__buttons { grid-column: 2; grid-row: 1 / span 2; }
+}
 @media (max-width: 480px) { .star { width: 24px; height: 24px; } .stars { gap: 3px; } .card { padding: 16px; } .levels { gap: 8px; } .levels button { font-size: 16px; } }
 @media (max-height: 600px) {
   .card { padding: 12px 20px; } .card h1 { font-size: 28px; } .card p { margin-bottom: 8px; font-size: 18px; }

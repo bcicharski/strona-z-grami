@@ -61,3 +61,24 @@ footer p { max-width: 62ch; margin: 4px 0 12px; font-size: 17px; line-height: 1.
 }
 @media (pointer: coarse) { .key__digit { display: none; } }
 @media (prefers-reduced-motion: reduce) { .key:active, .key.is-pressed { transform: none; } }
+
+/* Minutnik i ustawienia */
+.tools { display: flex; align-items: center; gap: 8px; margin-left: auto; align-self: center; }
+.tools .action { margin: 0; }
+.settings { width: min(560px, calc(100vw - 20px)); padding: 24px 26px; border: 0; border-radius: 14px; background: #fff; color: var(--gz-ink); font-size: 18px; line-height: 1.4; }
+.settings::backdrop { background: rgba(6, 24, 46, .8); }
+.settings h2 { margin: 0 0 12px; font-size: 30px; line-height: 1.1; }
+.settings p { margin: 0 0 12px; }
+.settings__check { display: flex; align-items: center; gap: 14px; min-height: 52px; font-weight: 600; cursor: pointer; }
+.settings__check input { width: 28px; height: 28px; margin: 0; flex-shrink: 0; accent-color: #2c7a18; }
+.settings__field { display: grid; gap: 6px; margin: 10px 0; font-weight: 600; }
+.settings__field input { width: 130px; height: 50px; padding: 0 12px; border: 2px solid #64788d; border-radius: 8px; font: 600 22px/1 var(--gz-font); color: inherit; }
+.settings__hint { font-size: 16px; color: #44586d; }
+.settings__presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings button { min-height: 50px; padding: 8px 18px; border: 2px solid #64788d; border-radius: 8px; background: #fff; color: inherit; font: 600 18px/1.2 var(--gz-font); cursor: pointer; }
+.settings button:hover { background: var(--gz-key); }
+.settings button[aria-pressed="true"], .settings .settings__main { background: var(--gz-yellow); border-color: var(--gz-ink); }
+.settings :focus-visible { outline: 4px solid var(--gz-line); outline-offset: 2px; }
+.settings__error { min-height: 1.4em; font-weight: 700; color: #a3200f; }
+.settings__buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 760px) { .tools { margin-left: 0; width: 100%; justify-content: space-between; flex-direction: row-reverse; } }

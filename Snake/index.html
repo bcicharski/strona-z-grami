@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Wąż</title>
 <link rel="stylesheet" href="../shared/theme.css">
+<script src="../shared/timer.js"></script>
 <style>
   :root{
     --bg:var(--gz-bg,#06121f); --panel:var(--gz-panel,#0d2238); --line:var(--gz-line,#1d4a72);
@@ -46,6 +47,9 @@
   .hidden{display:none!important}
   /* powrót do menu: na wąskim ekranie w nagłówku, na szerokim w rogu okna */
   @media (min-width:900px){ .gz-home{position:fixed;top:8px;left:8px;z-index:10} }
+  /* minutnik: na szerokim ekranie w rogu, na wąskim w wolnym miejscu obok strzałki w górę */
+  .timer-slot{position:absolute;left:calc(50% + 41px);top:calc(100% + 16px)}
+  @media (min-width:900px){ .timer-slot{position:fixed;left:auto;right:8px;top:8px;z-index:10} }
 </style>
 </head>
 <body>
@@ -67,6 +71,7 @@
     <p id="ovText">Zbieraj jabłka.<br>Nie wchodź w ścianę ani w siebie.</p>
     <button class="big" id="start">GRAJ</button>
   </div>
+  <div class="timer-slot" data-gz-timer></div>
 </div>
 
 <div class="pad">

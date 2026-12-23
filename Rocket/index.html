@@ -5,6 +5,7 @@
   <title>Rocket Game</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="../shared/theme.css" />
+  <script src="../shared/timer.js"></script>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -31,11 +32,14 @@
     @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 8/5) {
       .wrap { transform: scale(.88); transform-origin: bottom center; }
     }
+    /* Obok planszy jest wąsko, więc minutnik układa się w pionie. */
+    @media (min-aspect-ratio: 8/5) { .gz-timer { flex-direction: column; align-items: flex-end; } }
   </style>
 </head>
 <body>
   <a class="gz-home gz-home--corner" href="../index.html" aria-label="Menu" title="Menu"
    onkeydown="if(event.key==='Enter')event.stopPropagation()"><span class="gz-home__label">Menu</span></a>
+  <div class="gz-timer--corner" data-gz-timer></div>
   <div class="wrap">
     <canvas id="gameCanvas" width="800" height="600" aria-label="Rocket Game"></canvas>
   </div>
