@@ -10,7 +10,12 @@ shared/
   progress.js            zapis, eksport i import postępów (window.GameProgress)
 docs/
   architecture.md        ten plik
-  SESJA-1-PODSUMOWANIE.md
+  SESJA-<n>-PODSUMOWANIE.md
+Pancakes/                Naleśnikarnia
+  index.html, style.css  strona i wygląd
+  graphics.js            lista klientów, składników i sprzętów z nazwami plików
+  game.js                logika gry, ustawienia na górze pliku
+  images/                grafiki do podmiany, opis w images/README.md
 Snake/                   gra istniejąca
   index.html             cała gra w jednym pliku
   PODSUMOWANIE-2026-11-22.md
@@ -31,7 +36,7 @@ Na starcie etapu 1 były tylko foldery `Snake/` i `Rocket/`.
 |---|---|---|---|---|
 | `snake` | Wąż | strzałki lub WSAD | `Snake/` | działa |
 | `rocket` | Rakieta | strzałki lub WSAD, mysz, dotyk | `Rocket/` | działa |
-| `pancakes` | Naleśnikarnia | przeciąganie myszą (Drag&Drop) | `Pancakes/` | plan |
+| `pancakes` | Naleśnikarnia | przeciąganie myszą (Drag&Drop) | `Pancakes/` | działa |
 | `maze` | Labirynt | precyzyjne prowadzenie myszy | `Maze/` | plan |
 | `race` | Wyścig | WSAD i spacja, dwie ręce | `Race/` | plan |
 | `letters` | Literkowy Trener | położenie liter na klawiaturze | `Letters/` | plan |
@@ -57,7 +62,8 @@ Główny zapis to `localStorage`, klucz `gry-postepy`:
   "games": {
     "snake": { "best": 12, "speed": 1 },
     "rocket": { "best": 840, "kidMode": false },
-    "pancakes": {}, "maze": {}, "race": {}, "letters": {}, "aim": {}
+    "pancakes": { "best": 15, "level": 2, "timer": false, "burn": true, "crowd": false },
+    "maze": {}, "race": {}, "letters": {}, "aim": {}
   }
 }
 ```
@@ -85,6 +91,10 @@ Wąż i Rakieta zapisują dane pod własnymi kluczami i tego nie zmieniamy. `pro
 
 Przy odczycie klucze gier mają pierwszeństwo, bo są najświeższe.
 
+### Naleśnikarnia
+
+`best` to łączna liczba obsłużonych klientów. `level` (1–3), `timer` (klienci się spieszą), `burn` (przypalanie) i `crowd` (kilku klientów naraz) to ustawienia gry.
+
 ### Eksport i import
 
 Przeglądarka nie może sama nadpisywać pliku na dysku, dlatego plik `.json` jest opcjonalną kopią, a nie głównym zapisem.
@@ -98,6 +108,18 @@ Przeglądarka nie może sama nadpisywać pliku na dysku, dlatego plik `.json` je
 
 - Postępy są osobne dla każdej przeglądarki i każdego adresu. Wersja z dysku i wersja z GitHub Pages nie widzą swoich zapisów. Do przenoszenia służy eksport i import.
 - Dostęp do `localStorage` na `file://` zależy od przeglądarki. Jeśli menu nie pokazuje rekordów z gier, użyj Chrome lub Edge albo wersji z GitHub Pages.
+
+## Naleśnikarnia
+
+- **Cel gry:** złożyć naleśnik z obrazka i podać go klientowi. Runda to 5 klientów.
+- **Kolejność:** ciasto na patelnię, złoty naleśnik na talerz, dodatki, talerz do klienta. Następny naleśnik można smażyć wcześniej.
+- **Poziomy:** 1 dodatek; 2–3 różne dodatki; liczenie sztuk (razem najwyżej 6, tyle jest miejsc na naleśniku).
+- **Bez przegranej.** Zły dodatek wraca na półkę, a klient kręci głową.
+- **Kilku klientów naraz** (opcja, domyślnie wyłączona): na poziomie 1 czeka do 2 osób, na poziomach 2 i 3 do 3. Każdy ma własne zamówienie, a talerz i patelnia są wspólne. Dodatek jest przyjęty, gdy talerz nadal pasuje do zamówienia któregoś z czekających. Runda nadal ma 5 klientów.
+- **Dwie pozostałe opcje, domyślnie wyłączone:** klienci się spieszą (60, 75 lub 90 s, potem klient wychodzi bez gwiazdki; przy kilku klientach czas jest 1,7 raza dłuższy) oraz przypalanie (po 9 s dym, po 15 s przypalony naleśnik do kosza).
+- **Sterowanie:** Pointer Events, bez wbudowanego Drag&Drop przeglądarki, bo ten nie działa dobrze na dotyku. Działa też klik w rzecz i klik w cel oraz Tab i Enter.
+- **Każda rzecz ma jeden cel** (`TARGETS` w `game.js`). Wyjątkiem jest talerz, który można podać każdemu czekającemu. Upuścić można z marginesem 45 px.
+- **Grafiki:** podmiana przez nadpisanie pliku PNG. Brak pliku oznacza emoji z `graphics.js`.
 
 ## Przycisk powrotu w istniejących grach
 

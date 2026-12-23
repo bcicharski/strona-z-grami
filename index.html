@@ -15,8 +15,8 @@
   h1 { margin: 0 0 18px; font-size: clamp(34px, 6vw, 52px); font-weight: 900; line-height: 1.1; }
   h2 { margin: 28px 0 12px; font-size: 24px; font-weight: 900; }
   .grid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-  .grid--play { grid-template-columns: repeat(2, 1fr); }
-  .grid--soon { grid-template-columns: repeat(5, 1fr); }
+  .grid--play { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid--soon { grid-template-columns: repeat(4, 1fr); }
 
   .tile { display: flex; height: 100%; border-radius: 22px; }
   .tile__name { display: block; font-weight: 900; line-height: 1.15; }
@@ -24,7 +24,7 @@
   .tile__info[hidden] { display: none; }
 
   .tile--play {
-    align-items: center; gap: 22px; min-height: 190px; padding: 22px 26px;
+    flex-direction: column; align-items: center; gap: 12px; min-height: 230px; padding: 22px 18px; text-align: center;
     color: var(--gz-ink); text-decoration: none; transition: transform .15s ease-out;
   }
   .tile--play:hover { transform: translateY(-4px); }
@@ -32,8 +32,9 @@
   .tile--play:focus-visible { outline: 6px solid var(--gz-text); outline-offset: 3px; }
   .tile--snake { background: var(--gz-green); }
   .tile--rocket { background: var(--gz-yellow); }
+  .tile--pancakes { background: var(--gz-orange); }
   .tile--play .tile__icon { font-size: clamp(64px, 9vw, 104px); line-height: 1; }
-  .tile--play .tile__name { font-size: clamp(28px, 4vw, 40px); }
+  .tile--play .tile__name { font-size: clamp(28px, 3.4vw, 36px); }
   .tile--play .tile__info { margin-top: 6px; font-size: 18px; }
 
   .tile--soon {
@@ -60,10 +61,6 @@
   .status--error { color: #ffb3ab; }
 
   @media (max-width: 900px) { .grid--soon { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
-  @media (max-width: 680px) {
-    .grid--play { grid-template-columns: 1fr; }
-    .tile--play { min-height: 140px; }
-  }
   @media (prefers-reduced-motion: reduce) { .tile--play { transition: none; } }
 </style>
 </head>
@@ -91,16 +88,20 @@
         </span>
       </a>
     </li>
+    <li>
+      <a class="tile tile--play tile--pancakes" href="Pancakes/index.html">
+        <span class="tile__icon" aria-hidden="true">🥞</span>
+        <span>
+          <span class="tile__name">Naleśnikarnia</span>
+          <span class="tile__info">Przeciągaj i nakarm zwierzaki</span>
+          <span class="tile__info" data-best="pancakes" data-label="Najedzeni klienci" hidden></span>
+        </span>
+      </a>
+    </li>
   </ul>
 
   <h2>Nowe gry</h2>
   <ul class="grid grid--soon">
-    <li class="tile tile--soon">
-      <span class="tile__icon" aria-hidden="true">🥞</span>
-      <span class="tile__name">Naleśnikarnia</span>
-      <span class="tile__info">Przeciągaj myszą</span>
-      <span class="badge">Wkrótce</span>
-    </li>
     <li class="tile tile--soon">
       <span class="tile__icon" aria-hidden="true">🧭</span>
       <span class="tile__name">Labirynt</span>
@@ -156,7 +157,7 @@
     for (const el of document.querySelectorAll("[data-best]")) {
       const best = progress.games[el.dataset.best].best || 0;
       el.hidden = best === 0;
-      el.textContent = "Rekord: " + best;
+      el.textContent = (el.dataset.label || "Rekord") + ": " + best;
     }
   }
 

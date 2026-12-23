@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naleśnikarnia</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="gz-home gz-home--corner" href="../index.html" aria-label="Menu" title="Menu"><span aria-hidden="true">&#127968;</span><span class="gz-home__label">Menu</span></a>
+
+<header class="top">
+  <div class="stars" id="stars" aria-label="Klienci w tej rundzie"></div>
+  <div class="top__buttons">
+    <button class="icon" id="soundBtn" type="button" aria-label="Dźwięk" aria-pressed="true">🔊</button>
+    <button class="icon" id="pauseBtn" type="button" aria-label="Pauza">⏸</button>
+  </div>
+</header>
+
+<main class="stage">
+  <div class="guests" id="guests"></div>
+  <button class="slot plate" id="plate" type="button" aria-label="Talerz"></button>
+  <div class="cook">
+    <button class="slot pan" id="pan" type="button" aria-label="Patelnia"></button>
+    <span class="bar" id="cookBar"><span class="bar__fill"></span></span>
+  </div>
+</main>
+
+<div class="shelf" id="shelf"></div>
+
+<div class="overlay" id="overlay">
+  <div class="card" role="dialog" aria-labelledby="ovTitle">
+    <h1 id="ovTitle">Naleśnikarnia</h1>
+    <p id="ovText"></p>
+    <div id="setup">
+      <div class="levels" id="levels" role="group" aria-label="Poziom">
+        <button type="button" data-level="1"><b>1</b>Jeden dodatek</button>
+        <button type="button" data-level="2"><b>2</b>Kilka dodatków</button>
+        <button type="button" data-level="3"><b>3</b>Liczymy</button>
+      </div>
+      <label class="option"><input type="checkbox" id="optCrowd"><span>👥 Kilku klientów naraz</span></label>
+      <label class="option"><input type="checkbox" id="optTimer"><span>⏰ Klienci się spieszą</span></label>
+      <label class="option"><input type="checkbox" id="optBurn"><span>🔥 Naleśnik może się przypalić</span></label>
+    </div>
+    <div class="card__buttons">
+      <button class="big" id="mainBtn" type="button">GRAJ</button>
+      <button class="big big--second" id="secondBtn" type="button" hidden></button>
+    </div>
+  </div>
+</div>
+<p class="sr-only" id="live" role="status"></p>
+
+<script src="../shared/progress.js"></script>
+<script src="graphics.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
