@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rocket Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--gz-bg, #0b2545); /* ciemne niebo */
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    .wrap {
+      height: 100%; display: grid; place-items: center;
+    }
+    canvas {
+      border: 2px solid var(--gz-line, rgba(255,255,255,.2));
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      max-width: 100vw;
+      max-height: 100vh;
+      display: block;
+      touch-action: none; /* dotyk steruje grą zamiast przewijać stronę */
+    }
+    /* Okno o proporcjach zbliżonych do 4:3 nie ma wolnego miejsca obok planszy.
+       Pomniejszamy ją, żeby przycisk powrotu nie zasłaniał serc. Mysz i dotyk
+       trafiają dobrze, bo gra liczy pozycję z getBoundingClientRect(). */
+    @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 8/5) {
+      .wrap { transform: scale(.88); transform-origin: bottom center; }
+    }
+  </style>
+</head>
+<body>
+  <a class="gz-home gz-home--corner" href="../index.html" aria-label="Menu" title="Menu"
+   onkeydown="if(event.key==='Enter')event.stopPropagation()"><span aria-hidden="true">&#127968;</span><span class="gz-home__label">Menu</span></a>
+  <div class="wrap">
+    <canvas id="gameCanvas" width="800" height="600" aria-label="Rocket Game"></canvas>
+  </div>
+  <script src="game.js"></script>
+  
+</body>
+</html>

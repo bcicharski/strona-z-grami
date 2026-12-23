@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moje gry</title>
+<link rel="stylesheet" href="shared/theme.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 24px 20px;
+    background: var(--gz-bg); color: var(--gz-text); font-family: var(--gz-font);
+  }
+  main, footer { max-width: 1080px; margin: 0 auto; }
+  h1 { margin: 0 0 18px; font-size: clamp(34px, 6vw, 52px); font-weight: 900; line-height: 1.1; }
+  h2 { margin: 28px 0 12px; font-size: 24px; font-weight: 900; }
+  .grid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .grid--play { grid-template-columns: repeat(2, 1fr); }
+  .grid--soon { grid-template-columns: repeat(5, 1fr); }
+
+  .tile { display: flex; height: 100%; border-radius: 22px; }
+  .tile__name { display: block; font-weight: 900; line-height: 1.15; }
+  .tile__info { display: block; font-weight: 700; }
+  .tile__info[hidden] { display: none; }
+
+  .tile--play {
+    align-items: center; gap: 22px; min-height: 190px; padding: 22px 26px;
+    color: var(--gz-ink); text-decoration: none; transition: transform .15s ease-out;
+  }
+  .tile--play:hover { transform: translateY(-4px); }
+  .tile--play:active { transform: translateY(2px); }
+  .tile--play:focus-visible { outline: 6px solid var(--gz-text); outline-offset: 3px; }
+  .tile--snake { background: var(--gz-green); }
+  .tile--rocket { background: var(--gz-yellow); }
+  .tile--play .tile__icon { font-size: clamp(64px, 9vw, 104px); line-height: 1; }
+  .tile--play .tile__name { font-size: clamp(28px, 4vw, 40px); }
+  .tile--play .tile__info { margin-top: 6px; font-size: 18px; }
+
+  .tile--soon {
+    flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px;
+    background: var(--gz-panel); text-align: center;
+  }
+  .tile--soon .tile__icon { font-size: 48px; line-height: 1; opacity: .75; }
+  .tile--soon .tile__name { font-size: 19px; }
+  .tile--soon .tile__info { font-size: 15px; color: var(--gz-dim); }
+  .badge {
+    margin-top: auto; padding: 5px 12px; border-radius: 999px;
+    background: var(--gz-bg); color: var(--gz-yellow); font-size: 15px; font-weight: 900;
+  }
+
+  footer { margin-top: 32px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .action {
+    min-height: 54px; padding: 10px 20px; border: 3px solid var(--gz-line); border-radius: 16px;
+    background: var(--gz-panel); color: var(--gz-text); font: 800 17px/1.2 var(--gz-font); cursor: pointer;
+  }
+  .action:hover { background: var(--gz-line); }
+  .action:focus-visible { outline: 4px solid var(--gz-yellow); outline-offset: 2px; }
+  .status { min-height: 1.5em; margin: 12px 0 0; font-size: 17px; font-weight: 700; color: var(--gz-dim); }
+  .status--error { color: #ffb3ab; }
+
+  @media (max-width: 900px) { .grid--soon { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
+  @media (max-width: 680px) {
+    .grid--play { grid-template-columns: 1fr; }
+    .tile--play { min-height: 140px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tile--play { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>W co gramy?</h1>
+  <ul class="grid grid--play">
+    <li>
+      <a class="tile tile--play tile--snake" href="Snake/index.html">
+        <span class="tile__icon" aria-hidden="true">🐍</span>
+        <span>
+          <span class="tile__name">Wąż</span>
+          <span class="tile__info">Zbieraj jabłka</span>
+          <span class="tile__info" data-best="snake" hidden></span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="tile tile--play tile--rocket" href="Rocket/index.html">
+        <span class="tile__icon" aria-hidden="true">🚀</span>
+        <span>
+          <span class="tile__name">Rakieta</span>
+          <span class="tile__info">Leć i omijaj przeszkody</span>
+          <span class="tile__info" data-best="rocket" hidden></span>
+        </span>
+      </a>
+    </li>
+  </ul>
+
+  <h2>Nowe gry</h2>
+  <ul class="grid grid--soon">
+    <li class="tile tile--soon">
+      <span class="tile__icon" aria-hidden="true">🥞</span>
+      <span class="tile__name">Naleśnikarnia</span>
+      <span class="tile__info">Przeciągaj myszą</span>
+      <span class="badge">Wkrótce</span>
+    </li>
+    <li class="tile tile--soon">
+      <span class="tile__icon" aria-hidden="true">🧭</span>
+      <span class="tile__name">Labirynt</span>
+      <span class="tile__info">Prowadź myszą</span>
+      <span class="badge">Wkrótce</span>
+    </li>
+    <li class="tile tile--soon">
+      <span class="tile__icon" aria-hidden="true">🏎️</span>
+      <span class="tile__name">Wyścig</span>
+      <span class="tile__info">WSAD i spacja</span>
+      <span class="badge">Wkrótce</span>
+    </li>
+    <li class="tile tile--soon">
+      <span class="tile__icon" aria-hidden="true">🔤</span>
+      <span class="tile__name">Literkowy Trener</span>
+      <span class="tile__info">Szukaj liter</span>
+      <span class="badge">Wkrótce</span>
+    </li>
+    <li class="tile tile--soon">
+      <span class="tile__icon" aria-hidden="true">🎯</span>
+      <span class="tile__name">Celuj i działaj</span>
+      <span class="tile__info">Mysz i spacja</span>
+      <span class="badge">Wkrótce</span>
+    </li>
+  </ul>
+</main>
+
+<footer>
+  <h2>Dla rodzica</h2>
+  <div class="actions">
+    <button class="action" id="exportBtn" type="button">Eksportuj postępy (JSON)</button>
+    <button class="action" id="importBtn" type="button">Importuj postępy (JSON)</button>
+    <input id="importFile" type="file" accept=".json,application/json" aria-label="Plik z postępami" hidden>
+  </div>
+  <p class="status" id="status" role="status"></p>
+</footer>
+
+<script src="shared/progress.js"></script>
+<script>
+(function () {
+  "use strict";
+  const statusEl = document.getElementById("status");
+  const fileInput = document.getElementById("importFile");
+
+  function showStatus(text, isError) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle("status--error", Boolean(isError));
+  }
+
+  function refresh() {
+    const progress = GameProgress.load();
+    try { GameProgress.save(progress); } catch { /* bez zapisu menu nadal działa */ }
+    for (const el of document.querySelectorAll("[data-best]")) {
+      const best = progress.games[el.dataset.best].best || 0;
+      el.hidden = best === 0;
+      el.textContent = "Rekord: " + best;
+    }
+  }
+
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([GameProgress.exportText()], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "postepy-gry-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showStatus("Plik z postępami trafia do pobranych plików.");
+  });
+
+  document.getElementById("importBtn").addEventListener("click", () => fileInput.click());
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        GameProgress.importText(reader.result);
+        refresh();
+        showStatus("Postępy wczytane. Z każdego rekordu został wyższy wynik.");
+      } catch (err) {
+        showStatus(err.message + " Nic nie zostało zmienione.", true);
+      }
+    };
+    reader.onerror = () => showStatus("Nie udało się odczytać pliku.", true);
+    reader.readAsText(file);
+    fileInput.value = "";   // pozwala wybrać ten sam plik drugi raz
+  });
+
+  // pageshow działa też przy powrocie przyciskiem Wstecz
+  window.addEventListener("pageshow", refresh);
+})();
+</script>
+</body>
+</html>
