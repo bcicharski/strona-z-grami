@@ -1,4 +1,4 @@
-# Sesja 4: minutnik (23.12.2026)
+# Sesja 4: minutnik i zmiany w Wężu (23.12.2026)
 
 ## Co doszło
 
@@ -14,7 +14,7 @@
 - Następnego dnia czas sam się nie odnawia.
 - Bez PIN-u po końcu czasu każdy może dodać minuty.
 - PIN i czas są zapisane w przeglądarce, nie w pliku: strona nie może sama pisać plików na dysku. Zapomniany PIN: `docs/architecture.md`, część „Minutnik”.
-- Logika Węża i Rakiety bez zmian. W ich `index.html` doszedł tylko skrypt i miejsce na licznik.
+- Minutnik nie zmienił logiki Węża i Rakiety. W ich `index.html` doszedł tylko skrypt i miejsce na licznik.
 
 ## Pliki
 
@@ -25,3 +25,10 @@ Nowe: `shared/timer.js`, `shared/settings.js`. Zmienione: `index.html`, `shared/
 Chrome: ustawienia, zły i dobry PIN, zatrzymanie i wznowienie, koniec czasu w trakcie gry, przejście na inną stronę w czasie przerwy, wygląd od 360 do 1366 px.
 
 Niesprawdzone: Firefox, Safari, prawdziwy ekran dotykowy.
+
+## Wąż: suwak i szeroka plansza
+
+- Suwak prędkości zamiast czterech przycisków. Tempa i klawisze 1–4 bez zmian.
+- Planszę poszerza się, ciągnąc za lewą lub prawą krawędź. Rośnie w obie strony naraz, bo stoi na środku. Szerokość się zapamiętuje i trafia do eksportu postępów.
+- Przeciąganie w trakcie gry włącza pauzę. Planszy nie da się wtedy zwęzić tak, żeby ucięła węża.
+- Zmiana mechaniki Węża na wyraźne życzenie, zapisana jako wyjątek w `CLAUDE.md`.

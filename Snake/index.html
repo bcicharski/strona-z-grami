@@ -39,10 +39,26 @@
   .pad button:active{background:var(--line)}
   .u{grid-column:2;grid-row:1}.l{grid-column:1;grid-row:2}
   .d{grid-column:2;grid-row:2}.r{grid-column:3;grid-row:2}
-  .speeds{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-  .speeds button{background:var(--panel);border:3px solid var(--line);color:var(--dim);
-                 border-radius:14px;padding:10px 14px;font-size:16px;font-weight:800;cursor:pointer}
-  .speeds button.on{background:var(--snake);border-color:var(--snake);color:#02140a}
+  /* suwak prędkości: żółw po lewej, królik po prawej, nazwa tempa pod spodem lub obok */
+  .speeds{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;justify-content:center;
+          font-size:26px;line-height:1}
+  .speeds output{width:140px;font-size:19px;font-weight:700;text-align:center}
+  @media (min-width:640px){ .speeds{padding-left:152px} .speeds output{text-align:left} }
+  .speeds input{-webkit-appearance:none;appearance:none;width:230px;height:50px;margin:0;background:none;cursor:pointer}
+  .speeds input::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--line)}
+  .speeds input::-moz-range-track{height:14px;border-radius:7px;background:var(--line)}
+  .speeds input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-13px;border:0;
+          border-radius:10px;background:var(--snake);box-shadow:inset 0 -6px 0 #28a000}
+  .speeds input::-moz-range-thumb{width:40px;height:40px;border:0;
+          border-radius:10px;background:var(--snake);box-shadow:inset 0 -6px 0 #28a000}
+  .speeds input:focus-visible{outline:4px solid var(--gz-yellow,#ffc933);border-radius:10px}
+  /* uchwyty na lewej i prawej krawędzi: przeciągnięcie zmienia szerokość planszy */
+  .edge{position:absolute;top:0;bottom:0;width:36px;display:flex;align-items:center;justify-content:center;
+        cursor:ew-resize;touch-action:none}
+  .edge-l{left:-30px} .edge-r{right:-30px}
+  .edge::before{content:"";width:14px;height:84px;border-radius:7px;background:var(--gz-key,#f3f6f9);
+        box-shadow:inset 0 -6px 0 var(--gz-key-dark,#a9b7c6)}
+  .edge:hover::before,.edge.on::before{background:var(--gz-yellow,#ffc933);box-shadow:inset 0 -6px 0 var(--gz-yellow-dark,#c48f0a)}
   .hint{color:var(--dim);font-size:13px;text-align:center}
   .hidden{display:none!important}
   /* powrót do menu: na wąskim ekranie w nagłówku, na szerokim w rogu okna */
@@ -71,6 +87,8 @@
     <p id="ovText">Zbieraj jabłka.<br>Nie wchodź w ścianę ani w siebie.</p>
     <button class="big" id="start">GRAJ</button>
   </div>
+  <div class="edge edge-l" data-side="-1" title="Przeciągnij, żeby zmienić szerokość planszy" aria-hidden="true"></div>
+  <div class="edge edge-r" data-side="1" title="Przeciągnij, żeby zmienić szerokość planszy" aria-hidden="true"></div>
   <div class="timer-slot" data-gz-timer></div>
 </div>
 
@@ -80,17 +98,18 @@
   <button class="d" data-dir="down">&#9660;</button>
   <button class="r" data-dir="right">&#9654;</button>
 </div>
-<div class="speeds" id="speeds">
-  <button data-speed="0">&#128034; Bardzo wolno</button>
-  <button data-speed="1">&#128062; Wolno</button>
-  <button data-speed="2">&#127939; Normalnie</button>
-  <button data-speed="3">&#128007; Szybko</button>
+<div class="speeds">
+  <span aria-hidden="true">&#128034;</span>
+  <input id="speed" type="range" min="0" max="3" step="1" aria-label="Prędkość">
+  <span aria-hidden="true">&#128007;</span>
+  <output id="speedName" for="speed"></output>
 </div>
 <div class="hint">Strzałki / WASD / przyciski &#183; spacja = pauza &#183; prędkość: 1&#8211;4</div>
 
 <script>
 (function(){
-  var GRID = 17;
+  var ROWS = 17, MIN_COLS = 17;
+  var cols = MIN_COLS, wantedCols = MIN_COLS;   // wantedCols: szerokość wybrana przez gracza
   var cv = document.getElementById('c'), ctx = cv.getContext('2d');
   var scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
   var ov = document.getElementById('ov'), ovTitle = document.getElementById('ovTitle');
@@ -109,13 +128,14 @@
     {name:'Szybko',       start:150, min:90,  gain:9}
   ];
   var speedIx = 1;
-  var speedBtns = document.querySelectorAll('#speeds button');
+  var speedInput = document.getElementById('speed'), speedName = document.getElementById('speedName');
 
   try { best = parseInt(localStorage.getItem('snake-best') || '0', 10) || 0; } catch(e) { best = 0; }
   bestEl.textContent = best;
   try {
     var sv = parseInt(localStorage.getItem('snake-speed'), 10);
     if(sv >= 0 && sv < SPEEDS.length) speedIx = sv;
+    wantedCols = Math.max(MIN_COLS, parseInt(localStorage.getItem('snake-cols'), 10) || MIN_COLS);
   } catch(e) {}
 
   function currentStep(){
@@ -127,21 +147,75 @@
     if(ix < 0 || ix >= SPEEDS.length) return;
     speedIx = ix;
     try { localStorage.setItem('snake-speed', String(ix)); } catch(e){}
-    for(var i = 0; i < speedBtns.length; i++)
-      speedBtns[i].className = (i === ix) ? 'on' : '';
+    speedInput.value = ix;
+    speedName.textContent = SPEEDS[ix].name;
+    speedInput.setAttribute('aria-valuetext', SPEEDS[ix].name);
     stepMs = currentStep();
     if(acc > stepMs) acc = 0;
   }
 
+  // Bok pola w pikselach strony, gdy ogranicza go tylko wysokość okna
+  function cellByHeight(){
+    return Math.max(14, Math.floor(Math.min(window.innerHeight - 320, 540) / ROWS));
+  }
+  // Ile kolumn mieści się w oknie razem z uchwytami po bokach
+  function maxCols(){
+    return Math.max(MIN_COLS, Math.floor((window.innerWidth - 90) / cellByHeight()));
+  }
+
   function resize(){
+    // W trakcie gry liczba kolumn się nie zmienia, najwyżej zmaleją pola
+    if(!alive) cols = Math.min(wantedCols, maxCols());
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var size = Math.min(window.innerWidth - 30, window.innerHeight - 320, 540);
-    size = Math.max(238, Math.floor(size / GRID) * GRID);
-    cv.style.width = size + 'px'; cv.style.height = size + 'px';
-    cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
-    cell = cv.width / GRID;
+    var c = Math.min(cellByHeight(), Math.floor((window.innerWidth - 30) / cols));
+    c = Math.max(cols === MIN_COLS ? 14 : 6, c);
+    cv.style.width = cols * c + 'px'; cv.style.height = ROWS * c + 'px';
+    cv.width = Math.round(cols * c * dpr); cv.height = Math.round(ROWS * c * dpr);
+    cell = cv.height / ROWS;
+    for(var i = 0; i < edges.length; i++) edges[i].classList.toggle('hidden', maxCols() === MIN_COLS);
     draw();
   }
+
+  // ===== Zmiana szerokości: złap za lewą lub prawą krawędź =====
+  var edges = document.querySelectorAll('.edge');
+  // Podczas gry plansza nie może uciąć węża ani postawić ściany tuż przed nim
+  function minCols(){
+    if(!alive) return MIN_COLS;
+    var m = 0;
+    for(var i = 0; i < snake.length; i++) m = Math.max(m, snake[i].x);
+    return Math.min(cols, Math.max(MIN_COLS, m + 3));
+  }
+  function setCols(n){
+    n = Math.max(minCols(), Math.min(maxCols(), n));
+    if(n === cols) return;
+    cols = wantedCols = n;
+    if(alive && food.x >= cols) placeFood();
+    resize();
+  }
+  Array.prototype.forEach.call(edges, function(edge){
+    var side = Number(edge.getAttribute('data-side')), fromX = 0, fromCols = 0, dragging = false;
+    edge.addEventListener('pointerdown', function(e){
+      if(e.button !== 0) return;
+      e.preventDefault();
+      if(alive && !paused) togglePause();       // gra czeka, aż plansza będzie gotowa
+      dragging = true; fromX = e.clientX; fromCols = cols;
+      edge.setPointerCapture(e.pointerId);
+      edge.classList.add('on');
+    });
+    edge.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      // Plansza jest na środku, więc rośnie w obie strony naraz
+      setCols(fromCols + Math.round(2 * side * (e.clientX - fromX) / cellByHeight()));
+    });
+    function stop(){
+      if(!dragging) return;
+      dragging = false;
+      edge.classList.remove('on');
+      try { localStorage.setItem('snake-cols', String(wantedCols)); } catch(e){}
+    }
+    edge.addEventListener('pointerup', stop);
+    edge.addEventListener('pointercancel', stop);
+  });
 
   function beep(freq, dur){
     if(!soundOn) return;
@@ -156,7 +230,7 @@
 
   function placeFood(){
     var free = [];
-    for(var y = 0; y < GRID; y++) for(var x = 0; x < GRID; x++){
+    for(var y = 0; y < ROWS; y++) for(var x = 0; x < cols; x++){
       var hit = false;
       for(var i = 0; i < snake.length; i++) if(snake[i].x === x && snake[i].y === y){ hit = true; break; }
       if(!hit) free.push({x:x, y:y});
@@ -166,7 +240,8 @@
   }
 
   function reset(){
-    snake = [{x:8,y:8},{x:7,y:8},{x:6,y:8}];
+    var mid = Math.floor(cols / 2);
+    snake = [{x:mid,y:8},{x:mid-1,y:8},{x:mid-2,y:8}];
     dir = {x:1,y:0}; queue = []; score = 0; stepMs = SPEEDS[speedIx].start; acc = 0;
     alive = true; paused = false; scoreEl.textContent = '0';
     placeFood();
@@ -205,7 +280,7 @@
   function step(){
     if(queue.length) dir = queue.shift();
     var h = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
-    if(h.x < 0 || h.y < 0 || h.x >= GRID || h.y >= GRID) return die();
+    if(h.x < 0 || h.y < 0 || h.x >= cols || h.y >= ROWS) return die();
     for(var i = 0; i < snake.length - 1; i++)
       if(snake[i].x === h.x && snake[i].y === h.y) return die();
     snake.unshift(h);
@@ -231,7 +306,7 @@
 
   function draw(){
     ctx.clearRect(0, 0, cv.width, cv.height);
-    for(var y = 0; y < GRID; y++) for(var x = 0; x < GRID; x++){
+    for(var y = 0; y < ROWS; y++) for(var x = 0; x < cols; x++){
       ctx.fillStyle = ((x + y) % 2 === 0) ? '#071725' : '#04101b';
       ctx.fillRect(x * cell, y * cell, cell, cell);
     }
@@ -272,6 +347,7 @@
   }
 
   function play(){
+    alive = false; resize();      // okno mogło się zmienić od ostatniej gry
     reset(); running = true; acc = 0; lastT = 0;
     ov.classList.add('hidden');
     beep(520, 0.08);
@@ -340,17 +416,14 @@
     else turn(0, dy > 0 ? 1 : -1);
   }, {passive:true});
 
-  Array.prototype.forEach.call(speedBtns, function(b){
-    b.addEventListener('click', function(){
-      setSpeed(parseInt(b.getAttribute('data-speed'), 10));
-      b.blur();
-    });
-  });
+  speedInput.addEventListener('input', function(){ setSpeed(Number(speedInput.value)); });
+  // po puszczeniu suwaka strzałki znowu sterują wężem
+  speedInput.addEventListener('change', function(){ speedInput.blur(); });
 
   window.addEventListener('resize', resize);
   setSpeed(speedIx);
-  reset(); alive = false;
   resize();
+  reset(); alive = false;
   requestAnimationFrame(loop);
 })();
 </script>

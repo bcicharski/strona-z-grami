@@ -13,6 +13,8 @@ Dotyczy `Snake/` i `Rocket/`.
 - `Rocket/game.js` nie wymaga żadnych zmian. Rekordy obu gier czyta `shared/progress.js` z ich własnych kluczy `localStorage`.
 - `Rocket/CLAUDE.md` zawiera szczegółowe ustalenia gry o rakiecie. Przeczytaj go, zanim cokolwiek tam zmienisz.
 
+Wyjątki uzgodnione z użytkownikiem (23.12.2026): suwak prędkości i zmiana szerokości planszy w Wężu.
+
 ## Technika
 
 - Strona musi działać z dysku (`file://`) i na GitHub Pages.

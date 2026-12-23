@@ -15,6 +15,7 @@
   const LEGACY_FIELDS = [
     { game: "snake", field: "best", key: "snake-best", valid: isScore, read: Number, write: String },
     { game: "snake", field: "speed", key: "snake-speed", valid: (v) => isScore(v) && v <= 3, read: Number, write: String },
+    { game: "snake", field: "cols", key: "snake-cols", valid: (v) => isScore(v) && v >= 17 && v <= 300, read: Number, write: String },
     { game: "rocket", field: "best", key: "rocketBest", valid: isScore, read: Number, write: String },
     { game: "rocket", field: "kidMode", key: "rocketKid", valid: (v) => typeof v === "boolean", read: (s) => s === "1", write: (v) => (v ? "1" : "0") }
   ];

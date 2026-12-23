@@ -105,6 +105,7 @@ Wąż i Rakieta zapisują dane pod własnymi kluczami i tego nie zmieniamy. `pro
 |---|---|
 | `snake-best` | `snake.best` |
 | `snake-speed` | `snake.speed` |
+| `snake-cols` | `snake.cols` (szerokość planszy, od 17 kolumn) |
 | `rocketBest` | `rocket.best` |
 | `rocketKid` | `rocket.kidMode` |
 

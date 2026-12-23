@@ -41,4 +41,7 @@ Wspólne dla pięciu nowych gier: trzy poziomy oraz opcje do dowolnego łączeni
 
 ## Wąż i Rakieta
 
-Zasady bez zmian. Zmieniony tylko przycisk powrotu, krój pisma w Wężu i kolory otoczenia.
+Zasady bez zmian. Zmieniony przycisk powrotu, krój pisma w Wężu i kolory otoczenia.
+
+- **Prędkość Węża:** suwak z czterema ustawieniami, od „Bardzo wolno” do „Szybko”. Klawisze 1–4 nadal działają.
+- **Szerokość planszy Węża:** lewą lub prawą krawędź można złapać i przeciągnąć. Najwęższa plansza to 17×17, najszersza zajmuje okno. W trakcie gry przeciąganie włącza pauzę. Na wąskim ekranie uchwytów nie ma. Rekord jest wspólny dla wszystkich szerokości.
